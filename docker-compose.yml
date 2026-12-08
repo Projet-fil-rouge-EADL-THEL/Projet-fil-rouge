@@ -1,0 +1,22 @@
+services:
+  base:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: signalement
+      POSTGRES_USER: novaria
+      POSTGRES_PASSWORD: novaria
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U novaria -d signalement"]
+      interval: 5s
+      retries: 10
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg2://novaria:novaria@base:5432/signalement
+    ports:
+      - "8000:8000"
+    depends_on:
+      base:
+        condition: service_healthy
